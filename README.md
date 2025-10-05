@@ -66,3 +66,6 @@ O agente de fitness é um assistente pessoal que cria planos de treino e acompan
    ```bash
    python fit_agent.py
    ```
+
+   
+https://github.com/user-attachments/assets/3b78331c-72f7-4599-9ab7-6fe9e94a3f70
