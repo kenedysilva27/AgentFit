@@ -21,22 +21,23 @@ def coletar_nome(state):
 
 
 def verificar_usuario_no_faiss(state):
-    docs = vector_store.similarity_search(f"NOME_USUARIO:{state.nome_usuario}", k=5)
-    
+    docs = vector_store.similarity_search(state.nome_usuario, k=10)
+
     plano_encontrado = None
     dados_encontrados = None
-    
+
     for doc in docs:
-        if f"NOME_USUARIO:{state.nome_usuario}" in doc.page_content:
-            if "PLANO_GLOBAL:" in doc.page_content:
-                plano_encontrado = doc.page_content.split("PLANO_GLOBAL:", 1)[1].strip()
-            if "DADOS_USUARIO:" in doc.page_content:
+        content = doc.page_content
+        if f"NOME_USUARIO:{state.nome_usuario}" in content:
+            if "PLANO_GLOBAL:" in content and not plano_encontrado:
+                plano_encontrado = content.split("PLANO_GLOBAL:", 1)[1].strip()
+            if "DADOS_USUARIO:" in content and not dados_encontrados:
                 try:
-                    dados_str = doc.page_content.split("DADOS_USUARIO:", 1)[1].strip()
+                    dados_str = content.split("DADOS_USUARIO:", 1)[1].strip()
                     dados_encontrados = json.loads(dados_str)
                 except:
                     pass
-    
+
     if plano_encontrado and dados_encontrados:
         state.tem_plano_global = True
         state.plano_global = plano_encontrado
@@ -47,9 +48,8 @@ def verificar_usuario_no_faiss(state):
         state.tem_plano_global = False
         print(f"\nOlá, {state.nome_usuario}! É a primeira vez aqui.")
         print("Vamos criar seu plano global primeiro.\n")
-    
-    return state
 
+    return state
 
 def decidir_fluxo(state):
     return "coletar_feedback_diario" if state.tem_plano_global else "coletar_dados_iniciais"
@@ -365,28 +365,28 @@ def salvar_plano_global(state):
 def formatar_feedback_para_email(feedback):
     """Formata o feedback diário para envio por email"""
     return f"""
-SEU FEEDBACK DIÁRIO:
-{'='*60}
+    SEU FEEDBACK DIÁRIO:
+    {'='*60}
 
-Data: {feedback.get('data', 'N/A')}
+    Data: {feedback.get('data', 'N/A')}
 
-TREINO EXECUTADO:
-{feedback.get('treino_executado', 'N/A')}
+    TREINO EXECUTADO:
+    {feedback.get('treino_executado', 'N/A')}
 
-ALIMENTAÇÃO:
-{feedback.get('alimentacao', 'N/A')}
+    ALIMENTAÇÃO:
+    {feedback.get('alimentacao', 'N/A')}
 
-SONO:
-{feedback.get('horas_sono', 'N/A')} horas
+    SONO:
+    {feedback.get('horas_sono', 'N/A')} horas
 
-COMO ESTÁ SE SENTINDO:
-{feedback.get('sentimento', 'N/A')}
+    COMO ESTÁ SE SENTINDO:
+    {feedback.get('sentimento', 'N/A')}
 
-OBSERVAÇÕES ADICIONAIS:
-{feedback.get('observacoes', 'N/A')}
+    OBSERVAÇÕES ADICIONAIS:
+    {feedback.get('observacoes', 'N/A')}
 
-{'='*60}
-"""
+    {'='*60}
+    """
 
 
 def coletar_feedback_diario(state):
@@ -425,7 +425,7 @@ def coletar_feedback_diario(state):
 def criar_plano_diario(state):
     print("\nCriando seu plano diário personalizado baseado em evidências...\n")
     
-    docs_historico = vector_store.similarity_search(f"FEEDBACK_DIARIO:{state.nome_usuario}", k=5)
+    docs_historico = vector_store.similarity_search(f"FEEDBACK_DIARIO:{state.nome_usuario}", k=10)
     historico = "\n".join([d.page_content for d in docs_historico]) if docs_historico else "Sem histórico anterior."
     
     tipo_treino_desc = "academia com equipamentos" if state.dados_usuario['tipo_treino'] == "academia" else "casa com peso corporal"
