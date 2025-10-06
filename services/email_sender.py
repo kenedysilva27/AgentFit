@@ -1,7 +1,10 @@
 import smtplib
 from email.mime.text import MIMEText
-REMETENTE_EMAIL = "kenedy0017@gmail.com"
-REMETENTE_SENHA = "napw xvun pfke orid" 
+import os
+from dotenv import load_dotenv
+
+REMETENTE_EMAIL = os.getenv("REMETENTE_EMAIL")
+REMETENTE_SENHA = os.getenv("REMETENTE_SENHA")
 
 def enviar_plano(conteudo_plano, email_destinatario, nome_usuario="Usuário", assunto=None):
     """

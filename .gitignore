@@ -22,6 +22,3 @@ memory/
 # Sistema
 .DS_Store
 Thumbs.db
-
-# Email
-email_sender.py
