@@ -8,3 +8,4 @@ class Estado(BaseModel):
     plano_global: str = ""
     feedback_diario: dict = Field(default_factory=dict)
     plano_diario: str = ""
+    evidencias_cientificas: str = "" 
