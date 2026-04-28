@@ -35,7 +35,7 @@ def verificar_usuario_no_faiss(state):
                 try:
                     dados_str = content.split("DADOS_USUARIO:", 1)[1].strip()
                     dados_encontrados = json.loads(dados_str)
-                except:
+                except Exception:
                     pass
 
     if plano_encontrado and dados_encontrados:
@@ -56,7 +56,6 @@ def decidir_fluxo(state):
 
 
 def confirmar_ou_corrigir(pergunta, resposta, tipo="texto"):
-    """Permite ao usuário confirmar ou corrigir a resposta"""
     while True:
         print(f"\nVocê respondeu: {resposta}")
         confirmacao = input("Está correto? (s/n): ").strip().lower()
@@ -78,8 +77,7 @@ def coletar_dados_iniciais(state):
     print("(Você poderá revisar e corrigir suas respostas antes de finalizar)\n")
     
     dados_temp = {}
-    
-    # Objetivo
+
     print("Qual é seu objetivo?")
     print("1. Emagrecimento")
     print("2. Ganho de massa muscular")
@@ -88,16 +86,14 @@ def coletar_dados_iniciais(state):
     obj = input("Escolha (1-4): ").strip()
     objetivos = {"1": "emagrecimento", "2": "ganho de massa muscular", "3": "manutenção", "4": "condicionamento físico"}
     dados_temp['objetivo'] = objetivos.get(obj, "manutenção")
-    
-    # Tipo de treino
+
     print("\nOnde você prefere treinar?")
     print("1. Academia (com equipamentos)")
     print("2. Casa (treino com peso corporal)")
     tipo_treino = input("Escolha (1-2): ").strip()
     tipos_treino = {"1": "academia", "2": "casa"}
     dados_temp['tipo_treino'] = tipos_treino.get(tipo_treino, "casa")
-    
-    # Nível de atividade
+
     print("\nQual seu nível de atividade atual?")
     print("1. Sedentário")
     print("2. Moderado")
@@ -105,51 +101,42 @@ def coletar_dados_iniciais(state):
     niv = input("Escolha (1-3): ").strip()
     niveis = {"1": "sedentário", "2": "moderado", "3": "ativo"}
     dados_temp['nivel_atividade'] = niveis.get(niv, "moderado")
-    
-    # Idade
+
     print("\nQual sua idade?")
     idade = extrair_numero(input("Idade: ").strip())
     dados_temp['idade'] = confirmar_ou_corrigir("Idade: ", idade, "numero")
-    
-    # Peso
+
     print("\nQual seu peso atual? (em kg)")
     peso = extrair_numero(input("Peso: ").strip())
     dados_temp['peso'] = confirmar_ou_corrigir("Peso (kg): ", peso, "numero")
-    
-    # Altura
+
     print("\nQual sua altura? (em cm)")
     altura = extrair_numero(input("Altura: ").strip())
     dados_temp['altura'] = confirmar_ou_corrigir("Altura (cm): ", altura, "numero")
-    
-    # Sexo
+
     print("\nQual seu sexo biológico?")
     print("1. Masculino")
     print("2. Feminino")
     sexo_input = input("Escolha (1-2): ").strip()
     sexo = {"1": "masculino", "2": "feminino"}.get(sexo_input, "não informado")
     dados_temp['sexo'] = sexo
-    
-    # Sono
+
     print("\nQuantas horas você dorme por noite normalmente?")
     sono = extrair_numero(input("Horas: ").strip())
     dados_temp['horas_sono'] = confirmar_ou_corrigir("Horas de sono: ", sono, "numero")
-    
-    # Restrições alimentares
+
     print("\nVocê tem alguma restrição alimentar?")
     restricoes = input("Restrições (ou deixe em branco): ").strip() or "nenhuma"
     dados_temp['restricoes_alimentares'] = restricoes
-    
-    # Limitações físicas
+
     print("\nVocê tem alguma lesão ou limitação física?")
     limitacoes = input("Limitações (ou deixe em branco): ").strip() or "nenhuma"
     dados_temp['limitacoes_fisicas'] = limitacoes
-    
-    # Email
+
     print("\nQual seu email para receber os planos?")
     email = input("Email: ").strip()
     dados_temp['email'] = confirmar_ou_corrigir("Email: ", email)
-    
-    # Calcular IMC
+
     imc = None
     if dados_temp['peso'] and dados_temp['altura'] and dados_temp['altura'] > 0:
         altura_m = dados_temp['altura'] / 100
@@ -182,21 +169,17 @@ def coletar_dados_iniciais(state):
     dados_temp['nome'] = state.nome_usuario
     dados_temp['imc'] = imc
     dados_temp['data_criacao'] = datetime.now().strftime("%Y-%m-%d")
-    
     state.dados_usuario = dados_temp
     
     return state
 
 
 def pesquisar_evidencias_cientificas(state, tipo_plano="global"):
-    """Busca evidências científicas para embasar o plano"""
     print("\nBuscando evidências científicas para seu plano...\n")
-    
+
     objetivo = state.dados_usuario['objetivo']
     tipo_treino = state.dados_usuario['tipo_treino']
-    imc = state.dados_usuario.get('imc', 'não calculado')
-    
-    # Queries de busca acadêmica
+
     queries = []
     
     if tipo_plano == "global":
@@ -206,14 +189,13 @@ def pesquisar_evidencias_cientificas(state, tipo_plano="global"):
             f"nutrition guidelines {objetivo} evidence based",
             f"sleep recovery muscle {objetivo} study"
         ]
-    else:  # plano diário
+    else:
         queries = [
             f"daily {tipo_treino} workout program scientific",
             f"optimal nutrition timing {objetivo} research",
             f"training recovery strategies evidence"
         ]
-    
-    # Usar web_search para cada query
+
     from langchain_community.tools import DuckDuckGoSearchRun
     search = DuckDuckGoSearchRun()
     
@@ -235,7 +217,6 @@ def pesquisar_evidencias_cientificas(state, tipo_plano="global"):
 
 
 def formatar_dados_para_email(dados):
-    """Formata os dados do usuário para envio por email"""
     return f"""
 SEUS DADOS CADASTRADOS:
 {'='*60}
@@ -346,11 +327,7 @@ def salvar_plano_global(state):
     if email and "@" in email:
         print(f"\nEnviando para {email}...")
         try:
-            # Enviar dados cadastrados
-            dados_formatados = formatar_dados_para_email(state.dados_usuario)
-            enviar_plano(dados_formatados, email, state.nome_usuario, assunto="Seus Dados Cadastrados - FitAgente")
-            
-            # Enviar plano global
+            enviar_plano(formatar_dados_para_email(state.dados_usuario), email, state.nome_usuario, assunto="Seus Dados Cadastrados - FitAgente")
             enviar_plano(state.plano_global, email, state.nome_usuario, assunto="Seu Plano Global de Fitness - FitAgente")
             print("Emails enviados!")
         except Exception as e:
@@ -363,7 +340,6 @@ def salvar_plano_global(state):
 
 
 def formatar_feedback_para_email(feedback):
-    """Formata o feedback diário para envio por email"""
     return f"""
     SEU FEEDBACK DIÁRIO:
     {'='*60}
@@ -513,11 +489,7 @@ def salvar_plano_diario(state):
     if email and "@" in email:
         print(f"\nEnviando para {email}...")
         try:
-            # Enviar feedback diário
-            feedback_formatado = formatar_feedback_para_email(state.feedback_diario)
-            enviar_plano(feedback_formatado, email, state.nome_usuario, assunto="Seu Feedback Diário - FitAgente")
-            
-            # Enviar plano diário
+            enviar_plano(formatar_feedback_para_email(state.feedback_diario), email, state.nome_usuario, assunto="Seu Feedback Diário - FitAgente")
             enviar_plano(state.plano_diario, email, state.nome_usuario, assunto="Seu Plano Diário de Fitness - FitAgente")
             print("Emails enviados!")
         except Exception as e:
@@ -547,13 +519,11 @@ workflow.set_entry_point("coletar_nome")
 workflow.add_edge("coletar_nome", "verificar_usuario_no_faiss")
 workflow.add_conditional_edges("verificar_usuario_no_faiss", decidir_fluxo)
 
-# Fluxo novo usuário
 workflow.add_edge("coletar_dados_iniciais", "pesquisar_evidencias_global")
 workflow.add_edge("pesquisar_evidencias_global", "criar_plano_global")
 workflow.add_edge("criar_plano_global", "salvar_plano_global")
 workflow.add_edge("salvar_plano_global", END)
 
-# Fluxo usuário existente
 workflow.add_edge("coletar_feedback_diario", "pesquisar_evidencias_diario")
 workflow.add_edge("pesquisar_evidencias_diario", "criar_plano_diario")
 workflow.add_edge("criar_plano_diario", "salvar_plano_diario")

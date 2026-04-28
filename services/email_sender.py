@@ -3,9 +3,6 @@ from email.mime.text import MIMEText
 import os
 from dotenv import load_dotenv
 
-REMETENTE_EMAIL = os.getenv("REMETENTE_EMAIL")
-REMETENTE_SENHA = os.getenv("REMETENTE_SENHA")
-
 def enviar_plano(conteudo_plano, email_destinatario, nome_usuario="Usuário", assunto=None):
     """
     Envia o plano de fitness por email
@@ -16,27 +13,25 @@ def enviar_plano(conteudo_plano, email_destinatario, nome_usuario="Usuário", as
         nome_usuario (str): Nome da pessoa (opcional)
         assunto (str): Assunto personalizado do email (opcional)
     """
+    load_dotenv()
+    REMETENTE_EMAIL = os.getenv("REMETENTE_EMAIL")
+    REMETENTE_SENHA = os.getenv("REMETENTE_SENHA")
+
     try:
         corpo_email = f"""
-Olá, {nome_usuario}! 👋
+Olá, {nome_usuario}.
 
 Seu plano de fitness personalizado está pronto:
 
-═══════════════════════════════════════════════════════
-
 {conteudo_plano}
 
-═══════════════════════════════════════════════════════
-
-💪 Bons treinos!
-
 ---
-Enviado pelo Agente de Fitness
+Enviado pelo FitAgente
         """.strip()
 
         msg = MIMEText(corpo_email, 'plain', 'utf-8')
         
-        msg['Subject'] = assunto or f"🎯 {nome_usuario}, seu Plano de Fitness está pronto!"
+        msg['Subject'] = assunto or f"{nome_usuario} - Plano de Fitness"
         msg['From'] = REMETENTE_EMAIL
         msg['To'] = email_destinatario
 

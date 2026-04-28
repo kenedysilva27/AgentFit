@@ -1,6 +1,9 @@
 langchain_openai
+langchain-community
 pydantic
 langgraph
 python-dotenv
 faiss-cpu
+streamlit
+duckduckgo-search
 
